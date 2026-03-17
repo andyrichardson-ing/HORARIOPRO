@@ -52,6 +52,20 @@ body {
   color: var(--muted);
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.noti-toggle {
+  padding: 0.42rem 0.62rem;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #1e3a8a;
+  font-size: 0.82rem;
+}
+
 button,
 input,
 select,
@@ -100,6 +114,11 @@ button {
   font-size: 1.1rem;
 }
 
+.current-day {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+}
+
 label {
   display: grid;
   gap: 0.4rem;
@@ -129,24 +148,6 @@ input[type='color'] {
 .field-group {
   display: grid;
   gap: 0.7rem;
-}
-
-.reminder-bar {
-  margin: 0.8rem 0 0.4rem;
-  padding: 0.65rem;
-  border-radius: 0.85rem;
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  align-items: center;
-}
-
-.reminder-bar label {
-  grid-auto-flow: column;
-  align-items: center;
-  gap: 0.4rem;
 }
 
 .hint {

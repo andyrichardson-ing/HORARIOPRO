@@ -1,7 +1,7 @@
 {
   "name": "Horario + Pendientes",
   "short_name": "Horario",
-  "description": "App para registrar horario, pendientes y notas con colores personalizados.",
+  "description": "App para registrar horario",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f3f6fc",

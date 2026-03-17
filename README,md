@@ -10,7 +10,7 @@ Aplicación web para organizar horarios, actividades y pendientes con notas, col
 - Botón flotante `+` para crear nuevos elementos.
 - Check por elemento para marcar completado (en horario aplica por semana).
 - Edición por tarjeta: nota/color y opción de eliminar desde el editor.
-- Notificaciones opcionales minutos antes (5, 10, 15, 30 o 60 min) para horarios/actividades con hora.
+- Notificaciones con botón compacto `Noti` (esquina superior derecha) para activar/desactivar recordatorios.
 - Persistencia local con `localStorage`.
 
 > Nota: las notificaciones se ejecutan mientras la app está abierta en navegador/PWA.

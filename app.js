@@ -16,9 +16,8 @@ const dialogNotes = document.querySelector('#dialogNotes');
 const dialogColor = document.querySelector('#dialogColor');
 const saveNoteBtn = document.querySelector('#saveNoteBtn');
 const deleteTaskBtn = document.querySelector('#deleteTaskBtn');
-const enableNotificationsBtn = document.querySelector('#enableNotifications');
-const reminderMinutesSelect = document.querySelector('#reminderMinutes');
-const notificationStatus = document.querySelector('#notificationStatus');
+const notiToggleBtn = document.querySelector('#notiToggle');
+const currentDayEl = document.querySelector('#currentDay');
 const kindSelect = document.querySelector('#kind');
 const titleLabel = document.querySelector('#titleLabel');
 const titleInput = document.querySelector('#title');
@@ -32,6 +31,7 @@ const dateInput = document.querySelector('#date');
 const timeOnceInput = document.querySelector('#timeOnce');
 const cancelCreateBtn = document.querySelector('.js-cancel-create');
 const cancelEditBtn = document.querySelector('.js-cancel-edit');
+const filterChips = document.querySelectorAll('.filter-chip');
 
 let items = loadItems();
 let settings = loadSettings();
@@ -75,9 +75,9 @@ function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
-    return { reminderMinutes: Number(parsed.reminderMinutes || 15), delivered: parsed.delivered || {} };
+    return { reminderMinutes: Number(parsed.reminderMinutes || 15), delivered: parsed.delivered || {}, notificationsEnabled: Boolean(parsed.notificationsEnabled), activeFilter: parsed.activeFilter || 'hoy' };
   } catch {
-    return { reminderMinutes: 15, delivered: {} };
+    return { reminderMinutes: 15, delivered: {}, notificationsEnabled: false, activeFilter: 'hoy' };
   }
 }
 
@@ -96,6 +96,20 @@ function isWeekly(item) {
 function isPending(item) {
   return item.scheduleType === 'pending';
 }
+
+function getCurrentDayName(date = new Date()) {
+  return DAY_ORDER[(date.getDay() + 6) % 7];
+}
+
+function sameDate(date, ymd) {
+  if (!ymd) return false;
+  return date.toISOString().slice(0, 10) === ymd;
+}
+
+function isPendingStatus(item) {
+  return !isDone(item);
+}
+
 
 function weekToken(date) {
   const start = new Date(date);
@@ -274,32 +288,71 @@ function formatMeta(item) {
 }
 
 function updateNotificationStatus() {
+  if (!notiToggleBtn) return;
+
   if (!('Notification' in window)) {
-    notificationStatus.textContent = 'Este navegador no soporta notificaciones.';
-    enableNotificationsBtn.disabled = true;
+    notiToggleBtn.textContent = 'Noti 🚫';
+    notiToggleBtn.disabled = true;
     return;
   }
 
-  if (Notification.permission === 'granted') {
-    notificationStatus.textContent = `Notificaciones activas (${settings.reminderMinutes} min antes).`;
-    enableNotificationsBtn.textContent = 'Notificaciones activadas';
-    enableNotificationsBtn.disabled = true;
-  } else if (Notification.permission === 'denied') {
-    notificationStatus.textContent = 'Notificaciones bloqueadas. Debes habilitarlas en ajustes del navegador.';
-    enableNotificationsBtn.textContent = 'Notificaciones bloqueadas';
-    enableNotificationsBtn.disabled = true;
-  } else {
-    notificationStatus.textContent = 'Activa las notificaciones para recibir avisos antes de tus elementos.';
-    enableNotificationsBtn.textContent = 'Activar notificaciones';
-    enableNotificationsBtn.disabled = false;
+  if (Notification.permission === 'denied') {
+    notiToggleBtn.textContent = 'Noti 🚫';
+    notiToggleBtn.disabled = true;
+    return;
   }
+
+  if (Notification.permission === 'granted' && settings.notificationsEnabled) {
+    notiToggleBtn.textContent = 'Noti 🔔';
+    notiToggleBtn.disabled = false;
+    return;
+  }
+
+  notiToggleBtn.textContent = 'Noti 🔕';
+  notiToggleBtn.disabled = false;
 }
+
+
+function getVisibleItems() {
+  const today = new Date();
+  const todayName = getCurrentDayName(today);
+
+  if (settings.activeFilter === 'todos') {
+    return items;
+  }
+
+  if (settings.activeFilter === 'pendientes') {
+    return items.filter((item) => isPendingStatus(item));
+  }
+
+  if (settings.activeFilter === 'completados') {
+    return items.filter((item) => isDone(item));
+  }
+
+  return items.filter((item) => {
+    if (isPending(item)) return true;
+    if (isWeekly(item)) return item.day === todayName;
+    return sameDate(today, item.date);
+  });
+}
+
+function updateFilterUI() {
+  filterChips.forEach((chip) => {
+    chip.classList.toggle('active', chip.dataset.filter === settings.activeFilter);
+  });
+}
+
 
 function render() {
   taskList.innerHTML = '';
   sortChronologically();
 
-  for (const item of items) {
+  const today = getCurrentDayName();
+  if (currentDayEl) currentDayEl.textContent = `Hoy: ${today}`;
+
+  const visibleItems = getVisibleItems();
+
+  for (const item of visibleItems) {
     const node = template.content.firstElementChild.cloneNode(true);
     node.querySelector('.color-dot').style.background = item.color;
     node.querySelector('.kind').textContent = item.kind;
@@ -322,13 +375,40 @@ function render() {
     taskList.append(node);
   }
 
-  emptyState.hidden = items.length > 0;
-  reminderMinutesSelect.value = String(settings.reminderMinutes);
+  emptyState.hidden = visibleItems.length > 0;
   updateNotificationStatus();
+  updateFilterUI();
 }
 
-function maybeNotifyUpcoming() {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || !items.length) return;
+
+
+async function tryRegisterPushSubscription() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    await registration.pushManager.getSubscription();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function sendNotification(title, body) {
+  try {
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration && typeof registration.showNotification === 'function') {
+      await registration.showNotification(title, { body, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png' });
+      return;
+    }
+  } catch {
+    // fallback below
+  }
+
+  new Notification(title, { body, icon: '/icons/icon-192.png' });
+}
+
+async function maybeNotifyUpcoming() {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !settings.notificationsEnabled || !items.length) return;
 
   const now = new Date();
   const windowMs = settings.reminderMinutes * 60 * 1000;
@@ -346,37 +426,48 @@ function maybeNotifyUpcoming() {
     const key = `${item.id}:${baseToken}:${settings.reminderMinutes}`;
     if (settings.delivered[key]) continue;
 
-    new Notification(`⏰ ${item.title} en ${Math.ceil(timeLeft / 60000)} min`, {
-      body: formatMeta(item),
-      icon: '/icons/icon-192.png',
-    });
+    await sendNotification(`⏰ ${item.title} en ${Math.ceil(timeLeft / 60000)} min`, formatMeta(item));
 
     settings.delivered[key] = Date.now();
     persistSettings();
   }
 }
 
+
 function setupReminders() {
-  reminderMinutesSelect.value = String(settings.reminderMinutes);
+  if (!notiToggleBtn) return;
 
-  enableNotificationsBtn.addEventListener('click', async () => {
+  notiToggleBtn.addEventListener('click', async () => {
     if (!('Notification' in window)) return;
-    const permission = await Notification.requestPermission();
-    if (permission === 'granted') maybeNotifyUpcoming();
-    updateNotificationStatus();
-  });
 
-  reminderMinutesSelect.addEventListener('change', () => {
-    settings.reminderMinutes = Number(reminderMinutesSelect.value);
+    if (Notification.permission === 'default') {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        updateNotificationStatus();
+        return;
+      }
+    }
+
+    if (Notification.permission !== 'granted') {
+      updateNotificationStatus();
+      return;
+    }
+
+    settings.notificationsEnabled = !settings.notificationsEnabled;
     persistSettings();
+    if (settings.notificationsEnabled) { await tryRegisterPushSubscription(); await maybeNotifyUpcoming(); }
     updateNotificationStatus();
-    maybeNotifyUpcoming();
   });
 
   maybeNotifyUpcoming();
   setInterval(maybeNotifyUpcoming, 60_000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') maybeNotifyUpcoming();
+  });
   updateNotificationStatus();
+  updateFilterUI();
 }
+
 
 function setCreateMode() {
   const kind = kindSelect.value;
@@ -411,6 +502,15 @@ function setupCreateFormMode() {
   kindSelect.addEventListener('change', setCreateMode);
   setCreateMode();
 }
+
+
+filterChips.forEach((chip) => {
+  chip.addEventListener('click', () => {
+    settings.activeFilter = chip.dataset.filter;
+    persistSettings();
+    render();
+  });
+});
 
 openCreateDialogBtn.addEventListener('click', () => openDialog(createDialog));
 

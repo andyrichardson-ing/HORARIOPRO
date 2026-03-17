@@ -4,8 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Horario + Pendientes</title>
-    <meta name="description" content="Organiza tu horario, pendientes y notas con colores personalizados." />
+    <meta name="description" content="Organiza tu horario" />
     <meta name="theme-color" content="#2563eb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Horario" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="stylesheet" href="/styles.css" />
@@ -16,33 +19,31 @@
         <h1>HORARIO</h1>
         <p>Tú puedees mi amor!</p>
       </div>
-      <button id="installBtn" class="install-btn" hidden>Instalar app</button>
+      <div class="top-actions">
+        <button id="notiToggle" class="noti-toggle" aria-label="Activar o desactivar notificaciones">Noti 🔕</button>
+        <button id="installBtn" class="install-btn" hidden>Instalar app</button>
+      </div>
     </header>
 
     <main class="layout">
       <section class="card">
         <div class="section-head">
-          <h2>Inicio</h2>
+          <div>
+            <h2>Inicio</h2>
+            <p id="currentDay" class="hint current-day"></p>
+          </div>
           <button id="clearAll" class="ghost">Borrar todo</button>
         </div>
 
-        <div class="reminder-bar">
-          <button id="enableNotifications" class="ghost">Activar notificaciones</button>
-          <label>
-            Avisar
-            <select id="reminderMinutes">
-              <option value="5">5 min antes</option>
-              <option value="10">10 min antes</option>
-              <option value="15" selected>15 min antes</option>
-              <option value="30">30 min antes</option>
-              <option value="60">60 min antes</option>
-            </select>
-          </label>
+        <div class="filters" role="tablist" aria-label="Filtros de inicio">
+          <button class="filter-chip active" data-filter="hoy">Hoy</button>
+          <button class="filter-chip" data-filter="todos">Todos</button>
+          <button class="filter-chip" data-filter="pendientes">Pendientes</button>
+          <button class="filter-chip" data-filter="completados">Completados</button>
         </div>
 
-        <p id="notificationStatus" class="hint">Las notificaciones se muestran cuando la app está abierta.</p>
         <ul id="taskList" class="task-list"></ul>
-        <p id="emptyState" class="empty">Aún no tienes elementos. Pulsa el botón + para agregar el primero.</p>
+        <p id="emptyState" class="empty">Pulsa + para agregar uno nuevo.</p>
       </section>
     </main>
 
@@ -50,7 +51,7 @@
 
     <dialog id="createDialog" class="note-dialog">
       <form method="dialog" id="taskForm" class="note-form">
-        <h3>Nuevo elemento</h3>
+        <h3>Nuevo</h3>
 
         <label>
           Tipo
