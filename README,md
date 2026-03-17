@@ -1,0 +1,22 @@
+# Horario + Pendientes (PWA)
+
+Aplicación web para organizar horarios, actividades y pendientes con notas, color y recordatorios.
+
+## Características
+- **Horario**: nombre del curso + día + hora de inicio y fin (repetición semanal).
+- **Actividad**: nombre de la actividad + fecha + hora (una sola vez).
+- **Pendiente**: nombre del pendiente, aparece automáticamente en Inicio.
+- Lista en **Inicio** en orden cronológico (pendientes primero).
+- Botón flotante `+` para crear nuevos elementos.
+- Check por elemento para marcar completado (en horario aplica por semana).
+- Edición por tarjeta: nota/color y opción de eliminar desde el editor.
+- Notificaciones opcionales minutos antes (5, 10, 15, 30 o 60 min) para horarios/actividades con hora.
+- Persistencia local con `localStorage`.
+
+> Nota: las notificaciones se ejecutan mientras la app está abierta en navegador/PWA.
+
+## Desarrollo local
+```bash
+python -m http.server 4173
+```
+Luego abre `http://localhost:4173`.

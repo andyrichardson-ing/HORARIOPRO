@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Horario + Pendientes</title>
+    <meta name="description" content="Organiza tu horario, pendientes y notas con colores personalizados." />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>HORARIO</h1>
+        <p>Tú puedees mi amor!</p>
+      </div>
+      <button id="installBtn" class="install-btn" hidden>Instalar app</button>
+    </header>
+
+    <main class="layout">
+      <section class="card">
+        <div class="section-head">
+          <h2>Inicio</h2>
+          <button id="clearAll" class="ghost">Borrar todo</button>
+        </div>
+
+        <div class="reminder-bar">
+          <button id="enableNotifications" class="ghost">Activar notificaciones</button>
+          <label>
+            Avisar
+            <select id="reminderMinutes">
+              <option value="5">5 min antes</option>
+              <option value="10">10 min antes</option>
+              <option value="15" selected>15 min antes</option>
+              <option value="30">30 min antes</option>
+              <option value="60">60 min antes</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="notificationStatus" class="hint">Las notificaciones se muestran cuando la app está abierta.</p>
+        <ul id="taskList" class="task-list"></ul>
+        <p id="emptyState" class="empty">Aún no tienes elementos. Pulsa el botón + para agregar el primero.</p>
+      </section>
+    </main>
+
+    <button id="openCreateDialog" class="fab" aria-label="Añadir actividad">+</button>
+
+    <dialog id="createDialog" class="note-dialog">
+      <form method="dialog" id="taskForm" class="note-form">
+        <h3>Nuevo elemento</h3>
+
+        <label>
+          Tipo
+          <select id="kind" name="kind" required>
+            <option value="Horario">Horario</option>
+            <option value="Actividad">Actividad</option>
+            <option value="Pendiente">Pendiente</option>
+          </select>
+        </label>
+
+        <label>
+          <span id="titleLabel">Nombre del curso</span>
+          <input id="title" name="title" type="text" required maxlength="60" placeholder="Ej: Matemáticas" />
+        </label>
+
+        <div id="horarioFields" class="field-group">
+          <label>
+            Día
+            <select id="day" name="day">
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miércoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+              <option value="Sábado">Sábado</option>
+              <option value="Domingo">Domingo</option>
+            </select>
+          </label>
+
+          <div class="row">
+            <label>
+              Hora de inicio
+              <input id="startTime" name="startTime" type="time" required />
+            </label>
+
+            <label>
+              Hora de fin
+              <input id="endTime" name="endTime" type="time" required />
+            </label>
+          </div>
+        </div>
+
+        <div id="actividadFields" class="field-group" hidden>
+          <div class="row">
+            <label>
+              Fecha
+              <input id="date" name="date" type="date" />
+            </label>
+
+            <label>
+              Hora
+              <input id="timeOnce" name="timeOnce" type="time" />
+            </label>
+          </div>
+        </div>
+
+        <p id="pendingHint" class="hint" hidden>Se mostrará automáticamente en Inicio como pendiente.</p>
+
+        <label>
+          Color personalizado
+          <input id="color" name="color" type="color" value="#2563eb" />
+        </label>
+
+        <menu>
+          <button value="cancel" class="ghost js-cancel-create" type="button">Cancelar</button>
+          <button id="saveTaskBtn" value="default" type="submit">Guardar</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="noteDialog" class="note-dialog">
+      <form method="dialog" class="note-form">
+        <h3 id="dialogTitle">Editar elemento</h3>
+        <label>
+          Color de este elemento
+          <input id="dialogColor" type="color" value="#2563eb" />
+        </label>
+        <textarea id="dialogNotes" rows="5" maxlength="300" placeholder="Escribe tu nota o apunte..."></textarea>
+        <menu>
+          <button id="deleteTaskBtn" value="default" type="button" class="danger">Eliminar</button>
+          <button value="cancel" class="ghost js-cancel-edit" type="button">Cancelar</button>
+          <button id="saveNoteBtn" value="default" type="button">Guardar cambios</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <template id="taskTemplate">
+      <li class="task-item" role="button" tabindex="0" aria-label="Abrir editor">
+        <input class="done-toggle" type="checkbox" aria-label="Marcar como completado" />
+        <div class="color-dot"></div>
+        <div class="task-content">
+          <p class="kind"></p>
+          <h3></h3>
+          <p class="meta"></p>
+          <p class="notes"></p>
+        </div>
+      </li>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
